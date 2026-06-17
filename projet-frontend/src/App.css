@@ -1,0 +1,165 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+
+:root {
+  --primary: #2563eb;
+  --bg: #f8fafc;
+  --card: #ffffff;
+  --text: #1e293b;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background-color: var(--bg);
+  color: var(--text);
+  margin: 0;
+}
+
+/* Navbar */
+nav {
+  background: var(--card);
+  padding: 1rem 5%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.logo { font-weight: 700; font-size: 1.5rem; color: var(--primary); }
+
+.nav-links button {
+  background: none; border: none; margin-left: 1.5rem;
+  cursor: pointer; font-weight: 500; color: #64748b;
+  transition: color 0.3s;
+}
+
+.nav-links button.active { color: var(--primary); }
+
+/* Cards Grid */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 2rem;
+  padding: 2rem 5%;
+}
+
+.course-card {
+  background: var(--card);
+  border-radius: 16px;
+  padding: 1.5rem;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.course-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+}
+
+.course-card h3 { margin: 0 0 0.5rem 0; font-size: 1.25rem; }
+.course-card p { color: #64748b; font-size: 0.9rem; line-height: 1.5; }
+
+.badge {
+  background: #dbeafe; color: #1e40af;
+  padding: 0.25rem 0.75rem; border-radius: 99px;
+  font-size: 0.75rem; font-weight: 600;
+}
+
+/* Forms */
+.auth-container {
+  height: 100vh; display: flex; justify-content: center; align-items: center;
+}
+
+.auth-card {
+  background: white; padding: 2.5rem; border-radius: 20px;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+  width: 100%; max-width: 400px;
+}
+
+input {
+  width: 100%; padding: 0.75rem; margin: 0.5rem 0 1rem 0;
+  border: 1px solid #e2e8f0; border-radius: 8px; box-sizing: border-box;
+}
+
+button.primary {
+  width: 100%; background: var(--primary); color: white;
+  border: none; padding: 0.75rem; border-radius: 8px;
+  font-weight: 600; cursor: pointer;
+}
+
+/* Table */
+table {
+  width: 90%; margin: 2rem auto; border-collapse: collapse;
+  background: white; border-radius: 12px; overflow: hidden;
+}
+
+th { background: #f1f5f9; padding: 1rem; text-align: left; }
+td { padding: 1rem; border-bottom: 1px solid #f1f5f9; }
+
+.btn-cancel {
+  color: #ef4444; background: #fee2e2; border: none;
+  padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer;
+}
+
+/* Bouton Déjà Inscrit */
+.btn-enrolled {
+  width: 100%;
+  background: #10b981; 
+  color: white;
+  border: none;
+  padding: 0.75rem;
+  border-radius: 8px;
+  font-weight: 600;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: not-allowed;
+}
+
+/* Bouton Cours Plein */
+.btn-full {
+  width: 100%;
+  background: #8b5cf6; 
+  color: white;
+  border: none;
+  padding: 0.75rem;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: not-allowed;
+}
+
+/* Texte occupancy */
+.occupancy {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.occupancy.full {
+  color: #ef4444; /* Rouge si plein */
+}
+
+.filter-select {
+  height: 42px;
+  border: 1px solid #e2e8f0;
+  background-color: white;
+  color: #475569;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 500;
+  outline: none;
+  transition: all 0.2s;
+  padding-right: 1rem;
+}
+
+.filter-select:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.search-input {
+  height: 42px;
+  box-sizing: border-box;
+}

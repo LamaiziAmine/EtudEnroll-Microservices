@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EtudEnroll - Explorateur d'Architecture Interactive</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --slate-50: #f8fafc; --slate-100: #f1f5f9; --slate-200: #e2e8f0; --slate-300: #cbd5e1;
+      --slate-600: #475569; --slate-700: #334155; --slate-800: #1e293b; --slate-900: #0f172a;
+      --blue-600: #2563eb; --purple-600: #8b5cf6; --green-500: #10b981; --amber-500: #f59e0b;
+      --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: var(--slate-50); color: var(--slate-800); height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
+
+    header { background: #fff; border-bottom: 1px solid var(--slate-200); padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; z-index: 10; }
+    .logo-badge { background: linear-gradient(135deg, var(--blue-600), var(--purple-600)); color: #fff; font-weight: 800; width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; }
+    
+    .main-container { display: grid; grid-template-columns: 1fr 480px; flex: 1; height: calc(100vh - 73px); overflow: hidden; }
+    
+    /* Diagramme */
+    .diagram-panel { padding: 1.5rem; display: flex; align-items: center; justify-content: center; background-color: var(--slate-100); overflow: auto; }
+    .diagram-wrapper { background: #fff; border-radius: 16px; box-shadow: var(--shadow-lg); padding: 1rem; width: 100%; aspect-ratio: 1600/900; border: 1px solid var(--slate-200); }
+    svg { width: 100%; height: 100%; }
+    .card { cursor: pointer; }
+    .card rect { transition: all 0.2s ease; }
+    .card:hover rect { stroke: var(--blue-600) !important; stroke-width: 2px !important; }
+    .card.selected rect { stroke: var(--blue-600) !important; stroke-width: 2.5px !important; fill: #f8fafc !important; }
+
+    /* Sidebar */
+    .sidebar { background: #fff; border-left: 1px solid var(--slate-200); display: flex; flex-direction: column; overflow: hidden; }
+    .tabs { display: flex; border-bottom: 1px solid var(--slate-200); background: var(--slate-50); }
+    .tab-btn { flex: 1; padding: 1rem; font-size: 0.85rem; font-weight: 600; border: none; background: none; cursor: pointer; border-bottom: 2px solid transparent; }
+    .tab-btn.active { color: var(--blue-600); border-bottom-color: var(--blue-600); background: #fff; }
+    
+    .content { padding: 1.5rem; flex: 1; overflow-y: auto; display: none; }
+    .content.active { display: block; }
+
+    .service-card { background: var(--slate-50); border: 1px solid var(--slate-200); border-radius: 12px; padding: 1rem; margin-bottom: 1rem; border-left: 5px solid var(--blue-600); cursor: pointer; }
+    .sc-infra { border-left-color: var(--purple-600); }
+    .sc-service { border-left-color: var(--green-500); }
+    .sc-data { border-left-color: var(--amber-500); }
+
+    .method-badge { padding: 0.2rem 0.5rem; border-radius: 4px; font-weight: 800; font-size: 0.7rem; color: #fff; margin-right: 5px; }
+    .m-get { background: var(--green-500); } .m-post { background: var(--blue-600); } .m-del { background: #ef4444; }
+
+    .flow-step { display: flex; gap: 1rem; margin-bottom: 1.5rem; position: relative; }
+    .flow-num { width: 28px; height: 28px; background: var(--slate-900); color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 800; flex-shrink: 0; }
+    
+    .internal-node { background: #fff; border: 1.5px solid var(--slate-300); padding: 0.5rem; border-radius: 6px; font-size: 0.8rem; text-align: center; margin: 4px 0; font-weight: 600; }
+    .node-active { border-color: var(--blue-600); color: var(--blue-600); background: #eff6ff; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div style="display:flex; align-items:center; gap:12px;">
+    <div class="logo-badge">SE</div>
+    <div>
+      <h1 style="font-size:1.2rem; font-weight:800;">EtudEnroll : Architecture Système</h1>
+      <p style="font-size:0.8rem; color:var(--slate-600);">Guide Interactif pour l'Examen de Microservices</p>
+    </div>
+  </div>
+  <div style="display:flex; gap:8px;">
+    <span style="background:#eff6ff; color:#1e40af; padding:4px 12px; border-radius:20px; font-size:0.7rem; font-weight:700;">SPRING BOOT 3</span>
+    <span style="background:#f5f3ff; color:#6b21a8; padding:4px 12px; border-radius:20px; font-size:0.7rem; font-weight:700;">EUREKA</span>
+    <span style="background:#ecfdf5; color:#047857; padding:4px 12px; border-radius:20px; font-size:0.7rem; font-weight:700;">REACT 18</span>
+  </div>
+</header>
+
+<div class="main-container">
+  <div class="diagram-panel">
+    <div class="diagram-wrapper">
+      <svg viewBox="0 0 1600 900" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arrow-gray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#94a3b8"/></marker>
+          <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#2563eb"/></marker>
+        </defs>
+
+        <!-- Zones -->
+        <rect x="50" y="100" width="300" height="700" rx="20" fill="#f0f7ff" stroke="#dbeafe" stroke-width="2"/>
+        <text x="70" y="130" font-weight="800" font-size="12" fill="#1e40af">COUCHE FRONTEND</text>
+
+        <rect x="400" y="100" width="300" height="700" rx="20" fill="#faf5ff" stroke="#f3e8ff" stroke-width="2"/>
+        <text x="420" y="130" font-weight="800" font-size="12" fill="#6b21a8">INFRASTRUCTURE (SPRING CLOUD)</text>
+
+        <rect x="750" y="100" width="350" height="700" rx="20" fill="#f0fdf4" stroke="#dcfce7" stroke-width="2"/>
+        <text x="770" y="130" font-weight="800" font-size="12" fill="#15803d">MICROSERVICES MÉTIER</text>
+
+        <rect x="1150" y="100" width="400" height="700" rx="20" fill="#fffbeb" stroke="#fef08a" stroke-width="2"/>
+        <text x="1170" y="130" font-weight="800" font-size="12" fill="#854d0e">BASES DE DONNÉES (SQL)</text>
+
+        <!-- Card: React -->
+        <g class="card" id="card-front" onclick="select('front')">
+          <rect x="80" y="250" width="240" height="180" rx="15" fill="white" stroke="#cbd5e1" stroke-width="1.5" />
+          <path d="M 80,265 A 15,15 0 0 1 95,250 L 95,430 A 15,15 0 0 1 80,415 Z" fill="#2563eb"/>
+          <text x="105" y="285" font-weight="800" font-size="16">React Frontend</text>
+          <text x="105" y="305" font-size="11" fill="#64748b">Vite SPA • Port: 5173</text>
+          <rect x="105" y="325" width="190" height="30" rx="5" fill="#eff6ff" stroke="#bfdbfe"/>
+          <text x="200" y="345" text-anchor="middle" font-size="10" font-weight="700" fill="#1e40af">Axios REST Client</text>
+          <rect x="105" y="365" width="190" height="30" rx="5" fill="#eff6ff" stroke="#bfdbfe"/>
+          <text x="200" y="385" text-anchor="middle" font-size="10" font-weight="700" fill="#1e40af">SweetAlert2 UX</text>
+        </g>
+
+        <!-- Card: Gateway -->
+        <g class="card" id="card-gate" onclick="select('gate')">
+          <rect x="430" y="450" width="240" height="160" rx="15" fill="white" stroke="#cbd5e1" stroke-width="1.5" />
+          <path d="M 430,465 A 15,15 0 0 1 445,450 L 445,610 A 15,15 0 0 1 430,595 Z" fill="#8b5cf6"/>
+          <text x="455" y="485" font-weight="800" font-size="16">API Gateway</text>
+          <text x="455" y="505" font-size="11" fill="#64748b">Cloud Gateway • Port: 8080</text>
+          <text x="455" y="535" font-size="10" font-weight="700" fill="#6b21a8">Routage lb:// • CORS</text>
+        </g>
+
+        <!-- Card: Eureka -->
+        <g class="card" id="card-eureka" onclick="select('eureka')">
+          <rect x="430" y="180" width="240" height="130" rx="15" fill="white" stroke="#cbd5e1" stroke-width="1.5" />
+          <path d="M 430,195 A 15,15 0 0 1 445,180 L 445,310 A 15,15 0 0 1 430,295 Z" fill="#8b5cf6"/>
+          <text x="455" y="215" font-weight="800" font-size="16">Eureka Server</text>
+          <text x="455" y="235" font-size="11" fill="#64748b">Annuaire • Port: 8761</text>
+          <circle cx="550" cy="275" r="20" fill="#f5f3ff" stroke="#ddd6fe" stroke-dasharray="2 2"/>
+          <text x="550" y="279" text-anchor="middle" font-size="9" fill="#7c3aed" font-weight="bold">SERVICE MAP</text>
+        </g>
+
+        <!-- Microservices -->
+        <g class="card" id="card-student" onclick="select('student')">
+          <rect x="800" y="180" width="250" height="120" rx="15" fill="white" stroke="#cbd5e1" stroke-width="1.5" />
+          <path d="M 800,195 A 15,15 0 0 1 815,180 L 815,300 A 15,15 0 0 1 800,285 Z" fill="#10b981"/>
+          <text x="825" y="215" font-weight="800" font-size="15">Student-Service</text>
+          <text x="825" y="235" font-size="11" fill="#64748b">Profils • Port: 8081</text>
+          <rect x="825" y="250" width="210" height="25" rx="5" fill="#f0fdf4" stroke="#bbf7d0"/>
+          <text x="930" y="267" text-anchor="middle" font-size="10" fill="#15803d" font-weight="700">JPA Repository</text>
+        </g>
+
+        <g class="card" id="card-course" onclick="select('course')">
+          <rect x="800" y="350" width="250" height="120" rx="15" fill="white" stroke="#cbd5e1" stroke-width="1.5" />
+          <path d="M 800,365 A 15,15 0 0 1 815,350 L 815,470 A 15,15 0 0 1 800,455 Z" fill="#10b981"/>
+          <text x="825" y="385" font-weight="800" font-size="15">Course-Service</text>
+          <text x="825" y="405" font-size="11" fill="#64748b">Catalogue • Port: 8082</text>
+          <rect x="825" y="420" width="210" height="25" rx="5" fill="#f0fdf4" stroke="#bbf7d0"/>
+          <text x="930" y="437" text-anchor="middle" font-size="10" fill="#15803d" font-weight="700">JPA Repository</text>
+        </g>
+
+        <g class="card" id="card-enroll" onclick="select('enroll')">
+          <rect x="800" y="550" width="250" height="220" rx="15" fill="white" stroke="#cbd5e1" stroke-width="1.5" />
+          <path d="M 800,565 A 15,15 0 0 1 815,550 L 815,770 A 15,15 0 0 1 800,755 Z" fill="#10b981"/>
+          <text x="825" y="585" font-weight="800" font-size="15">Enrollment-Service</text>
+          <text x="825" y="605" font-size="11" fill="#64748b">Cerveau Métier • Port: 8083</text>
+          <rect x="825" y="625" width="210" height="35" rx="5" fill="#fff7ed" stroke="#fed7aa"/>
+          <text x="930" y="647" text-anchor="middle" font-size="10" fill="#c2410c" font-weight="800">WEBCLIENT (COMM COMMUNICATION)</text>
+          <rect x="825" y="670" width="210" height="30" rx="5" fill="#f0f9ff" stroke="#bae6fd"/>
+          <text x="930" y="690" text-anchor="middle" font-size="10" fill="#0369a1" font-weight="700">LOGIQUE : MAX 3 / 24H</text>
+        </g>
+
+        <!-- Databases -->
+        <g transform="translate(1250, 180)">
+          <rect width="250" height="120" rx="15" fill="white" stroke="#f59e0b" stroke-width="2"/>
+          <text x="20" y="40" font-weight="800" fill="#b45309">db_student (MySQL)</text>
+          <text x="20" y="70" font-size="10" fill="#64748b">Table: student</text>
+        </g>
+        <g transform="translate(1250, 350)">
+          <rect width="250" height="120" rx="15" fill="white" stroke="#f59e0b" stroke-width="2"/>
+          <text x="20" y="40" font-weight="800" fill="#b45309">db_course (MySQL)</text>
+          <text x="20" y="70" font-size="10" fill="#64748b">Table: course</text>
+        </g>
+        <g transform="translate(1250, 600)">
+          <rect width="250" height="120" rx="15" fill="white" stroke="#f59e0b" stroke-width="2"/>
+          <text x="20" y="40" font-weight="800" fill="#b45309">db_enrollment (MySQL)</text>
+          <text x="20" y="70" font-size="10" fill="#64748b">Table: enrollment</text>
+        </g>
+
+        <!-- Connexions -->
+        <path d="M 320,340 L 430,490" fill="none" stroke="#2563eb" stroke-width="3" marker-end="url(#arrow-blue)"/>
+        <path d="M 670,530 L 730,530 L 730,660 L 800,660" fill="none" stroke="#8b5cf6" stroke-width="2.5" marker-end="url(#arrow-blue)"/>
+        <path d="M 800,700 L 770,700 L 770,260 L 800,260" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4 4" marker-end="url(#arrow-blue)"/>
+        <path d="M 800,720 L 785,720 L 785,420 L 800,420" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4 4" marker-end="url(#arrow-blue)"/>
+
+        <!-- Étapes -->
+        <circle cx="370" cy="420" r="12" fill="#2563eb"/><text x="370" y="424" text-anchor="middle" fill="white" font-size="10" font-weight="800">1</text>
+        <circle cx="550" cy="380" r="12" fill="#8b5cf6"/><text x="550" y="384" text-anchor="middle" fill="white" font-size="10" font-weight="800">2</text>
+        <circle cx="750" cy="620" r="12" fill="#10b981"/><text x="750" y="624" text-anchor="middle" fill="white" font-size="10" font-weight="800">3</text>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Sidebar Detaillee -->
+  <div class="sidebar">
+    <div class="tabs">
+      <button class="tab-btn active" onclick="tab('vue')">Services</button>
+      <button class="tab-btn" onclick="tab('zoom')">Zoom Code</button>
+      <button class="tab-btn" onclick="tab('flux')">Flux (1-10)</button>
+    </div>
+
+    <div id="tab-vue" class="content active">
+      <h3 style="margin-bottom:15px; border-bottom:2px solid var(--slate-100); padding-bottom:10px;">Composants du Projet</h3>
+      
+      <div class="service-card" onclick="select('front')">
+        <div style="display:flex; justify-content:space-between;"><b>Frontend React</b> <span>Port 5173</span></div>
+        <p style="font-size:0.8rem; color:var(--slate-600); margin-top:5px;">Interface élégante avec recherche temps réel, filtres (Plein/Dispo) et SweetAlert2.</p>
+      </div>
+
+      <div class="service-card sc-infra" onclick="select('gate')">
+        <div style="display:flex; justify-content:space-between;"><b>API Gateway</b> <span>Port 8080</span></div>
+        <p style="font-size:0.8rem; color:var(--slate-600); margin-top:5px;">Point d'entrée unique. Gère le CORS et le Load Balancing dynamique via lb://.</p>
+      </div>
+
+      <div class="service-card sc-service" onclick="select('enroll')">
+        <div style="display:flex; justify-content:space-between;"><b>Enrollment-Service</b> <span>Port 8083</span></div>
+        <p style="font-size:0.8rem; color:var(--slate-600); margin-top:5px;">Vérifie l'existence de l'étudiant et du cours via WebClient avant l'inscription.</p>
+      </div>
+
+      <div class="service-card sc-data">
+        <div style="display:flex; justify-content:space-between;"><b>MySQL</b> <span>Port 3306</span></div>
+        <p style="font-size:0.8rem; color:var(--slate-600); margin-top:5px;">3 Bases isolées : db_student, db_course, db_enrollment. (Database per Service).</p>
+      </div>
+    </div>
+
+    <div id="tab-zoom" class="content">
+      <div id="zoom-content">
+        <h4 style="color:var(--slate-600); text-align:center; margin-top:50px;">Cliquez sur un service pour voir son architecture interne.</h4>
+      </div>
+    </div>
+
+    <div id="tab-flux" class="content">
+      <h3 style="margin-bottom:20px;">Cycle d'une Inscription</h3>
+      <div class="flow-step"><div class="flow-num">1</div><div style="font-size:0.85rem"><b>Action Utilisateur :</b> Le frontend envoie une requête POST à la Gateway (8080).</div></div>
+      <div class="flow-step"><div class="flow-num">2</div><div style="font-size:0.85rem"><b>Gateway :</b> Intercepte l'URL /api/enrollments/** et demande à Eureka l'adresse IP de ENROLLMENT-SERVICE.</div></div>
+      <div class="flow-step"><div class="flow-num">3</div><div style="font-size:0.85rem"><b>Vérification Étudiant :</b> Enrollment appelle STUDENT-SERVICE via WebClient (Port 8081).</div></div>
+      <div class="flow-step"><div class="flow-num">4</div><div style="font-size:0.85rem"><b>Vérification Cours :</b> Enrollment appelle COURSE-SERVICE via WebClient (Port 8082).</div></div>
+      <div class="flow-step"><div class="flow-num">5</div><div style="font-size:0.85rem"><b>Règles Métier :</b> Vérification si le cours a déjà 3 étudiants (countByCourseId).</div></div>
+      <div class="flow-step"><div class="flow-num">6</div><div style="font-size:0.85rem"><b>Persistance :</b> Enregistrement du lien (StudentId, CourseId, Date) dans MySQL.</div></div>
+      <div class="flow-step"><div class="flow-num">7</div><div style="font-size:0.85rem"><b>Annulation (24h) :</b> Le DTO calcule dynamiquement si le bouton "Supprimer" doit être actif.</div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const details = {
+    front: {
+      t: "Frontend React (Vite)",
+      r: "Client SPA",
+      d: "Interface utilisateur moderne communiquant avec la Gateway via Axios.",
+      layers: ["Vues (Composants React)", "Gestion d'état (useState/useEffect)", "Services HTTP (Axios)", "Alertes (SweetAlert2)"],
+      apis: [{m:"POST", p:"/login", d:"Authentification via CNIE"}, {m:"GET", p:"/courses", d:"Affichage avec filtres"}]
+    },
+    gate: {
+      t: "API Gateway",
+      r: "Passerelle de routage",
+      d: "Centralise la sécurité et distribue les requêtes aux bons microservices.",
+      layers: ["Prédicats de chemin (/api/**)", "Filtre CORS (Autorise 5173)", "Load Balancer lb://", "Eureka Discovery Client"],
+      apis: [{m:"Proxy", p:"/api/students/**", d:"-> Student-Service"}, {m:"Proxy", p:"/api/enrollments/**", d:"-> Enrollment-Service"}]
+    },
+    eureka: {
+      t: "Eureka Server",
+      r: "Registre de services",
+      d: "Permet aux services de se découvrir sans connaître leurs ports fixes.",
+      layers: ["Registry Map (Cache mémoire)", "Heartbeat Monitor (Santé)", "Self-Preservation Mode"],
+      apis: [{m:"DASH", p:":8761", d:"Interface d'administration Eureka"}]
+    },
+    enroll: {
+      t: "Enrollment-Service",
+      r: "Orchestrateur Métier",
+      d: "C'est ici que sont appliquées les règles de gestion (Max 3, 24h).",
+      layers: ["EnrollmentController", "EnrollmentService (Logique)", "WebClient (Appels distants)", "JPA Repository"],
+      apis: [{m:"POST", p:"/{sid}/{cid}", d:"Inscrire (Vérification double)"}, {m:"GET", p:"/counts", d:"Stats pour affichage x/3"}]
+    },
+    student: {
+      t: "Student-Service",
+      r: "Domaine Étudiant",
+      d: "Gère le cycle de vie des profils étudiants dans MySQL.",
+      layers: ["StudentController", "StudentService", "StudentRepository", "MySQL (db_student)"],
+      apis: [{m:"GET", p:"/api/students/{id}", d:"Utilisé par Enrollment WebClient"}]
+    },
+    course: {
+      t: "Course-Service",
+      r: "Domaine Cours",
+      d: "Gère le catalogue des cours disponibles.",
+      layers: ["CourseController", "CourseService", "CourseRepository", "MySQL (db_course)"],
+      apis: [{m:"GET", p:"/api/courses", d:"Liste complète des cours"}]
+    }
+  };
+
+  function select(id) {
+    const s = details[id];
+    document.querySelectorAll('.card').forEach(c => c.classList.remove('selected'));
+    document.getElementById('card-'+id).classList.add('selected');
+    
+    let layersHtml = s.layers.map((l, i) => `<div class="internal-node ${i==0?'node-active':''}">${l}</div>`).join('<div style="text-align:center">↓</div>');
+    let apiHtml = s.apis.map(a => `<tr><td><span class="method-badge m-${a.m.toLowerCase()}">${a.m}</span></td><td><code>${a.p}</code></td></tr>`).join('');
+
+    document.getElementById('zoom-content').innerHTML = `
+      <h3>${s.t}</h3>
+      <p style="color:var(--slate-600); font-size:0.85rem; margin:10px 0;">${s.d}</p>
+      <h4 style="margin:15px 0 10px;">Structure du Code :</h4>
+      <div style="background:var(--slate-100); padding:10px; border-radius:10px;">${layersHtml}</div>
+      <h4 style="margin:20px 0 10px;">Endpoints Clés :</h4>
+      <table style="width:100%; font-size:0.8rem; border-collapse:collapse;">${apiHtml}</table>
+    `;
+    tab('zoom');
+  }
+
+  function tab(name) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.content').forEach(c => c.classList.remove('active'));
+    document.getElementById('tab-'+name).classList.add('active');
+    document.querySelector(`button[onclick="tab('${name}')"]`).classList.add('active');
+  }
+</script>
+</body>
+</html>
